@@ -1,0 +1,57 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h2 class="mb-4">Monthly Budgets</h2>
+
+<div class="row">
+  <div class="col-md-5">
+    <div class="card mb-4">
+      <div class="card-body">
+        <h5 class="card-title">Set Budget</h5>
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label">Category</label>
+            <select name="category_id" class="form-select" required>
+              {% for c in categories %}
+              <option value="{{ c.id }}">{{ c.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Monthly Limit (₹)</label>
+            <input type="number" name="amount" class="form-control" min="1" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Month</label>
+            <input type="month" name="month" class="form-control" required />
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Set Budget</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-7">
+    <h5 class="mb-3">Your Budgets</h5>
+    {% for b in budgets %}
+    <div class="mb-3">
+      <div class="d-flex justify-content-between">
+        <span>{{ b.category_name }} — {{ b.month }}</span>
+        <span>₹{{ b.spent }} / ₹{{ b.amount }}</span>
+      </div>
+      <div class="progress mt-1">
+        <div class="progress-bar {% if b.percent >= 100 %}bg-danger{% elif b.percent >= 75 %}bg-warning{% else %}bg-success{% endif %}"
+          style="width: {{ [b.percent, 100]|min }}%">
+          {{ b.percent|int }}%
+        </div>
+      </div>
+      {% if b.percent >= 100 %}
+      <small class="text-danger">Over budget by ₹{{ b.spent - b.amount }}</small>
+      {% endif %}
+    </div>
+    {% else %}
+    <p class="text-muted">No budgets set yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
